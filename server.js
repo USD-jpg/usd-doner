@@ -228,23 +228,25 @@ app.patch("/api/admin/orders/:id/status",adminAuth,(req,res)=>{
 });
 app.get("/api/admin/menu",adminAuth,(_req,res)=>res.json(menu));
 app.patch("/api/admin/menu/:id",adminAuth,(req,res)=>{
-  const item=menu.find(x=>x.id===req.params.id);
-  if(!item) return res.status(404).json({error:"Тағам табылмады"});
-  const price=Number(req.body?.price);
-  if(!Number.isInteger(price)||price<0||price>1000000) return res.status(400).json({error:"Бағаны дұрыс енгізіңіз"});
-  item.price=price;
-  if(Array.isArray(item.variants) && Array.isArray(req.body?.variants)){
-    for(const v of req.body.variants){
-      const target=item.variants.find(x=>x.name===v.name);
-      const p=Number(v.price);
-      if(target && Number.isInteger(p)&&p>=0&&p<=1000000) target.price=p;
-    }
+  const item=menu.find(x=>x.id===req.params.id);app.post("/api/admin/notifications",adminAuth,async(req,res)=>{
+  const title=String(req.body?.title||"USD Doner").slice(0,80);
+  const body=String(req.body?.body||"").slice(0,180);
+
+  if(!body) return res.status(400).json({error:"Хабарлама мәтінін енгізіңіз"});
+
+  const result=db.prepare(
+    "INSERT INTO site_announcements (title,body) VALUES (?,?)"
+  ).run(title,body);
+
+  let pushSent=true;
+  try {
+    await sendPush({title,body,url:"/"});
+  } catch(e) {
+    pushSent=false;
   }
-  fs.writeFileSync(menuPath,JSON.stringify(menu,null,2)+"\n");
-  res.json({ok:true,item});
+
+  res.json({ok:true,id:result.lastInsertRowid,pushSent});
 });
-app.get("/api/admin/promos",adminAuth,(_req,res)=>res.json(db.prepare("SELECT * FROM promos ORDER BY id DESC").all()));
-app.post("/api/admin/notifications",adminAuth,async(req,res)=>{ const title=String(req.body?.title||"USD Doner").slice(0,80); const body=String(req.body?.body||"").slice(0,180); if(!body) return res.status(400).json({error:"Хабарлама мәтінін енгізіңіз"}); if(!process.env.VAPID_PUBLIC_KEY) return res.status(503).json({error:"Push-хабарлама кілттері бапталмаған. README нұсқаулығын қараңыз."}); await sendPush({title,body,url:"/"}); res.json({ok:true}); });
 app.post("/api/admin/promos",adminAuth,(req,res)=>{ const code=String(req.body?.code||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,""); const pct=Number(req.body?.discountPercent); const limit=Number(req.body?.usageLimit||0); const expires=req.body?.expiresAt||null; if(code.length<3 || !Number.isInteger(pct)||pct<1||pct>100||!Number.isInteger(limit)||limit<0) return res.status(400).json({error:"Промокод деректері дұрыс емес"}); try { const r=db.prepare("INSERT INTO promos(code,discount_percent,usage_limit,expires_at) VALUES(?,?,?,?)").run(code,pct,limit,expires); res.status(201).json({ok:true,id:r.lastInsertRowid}); } catch(e) { res.status(409).json({error:"Бұл промокод бұрыннан бар"}); } });
 app.patch("/api/admin/promos/:id",adminAuth,(req,res)=>{ const active=req.body?.active?1:0; const r=db.prepare("UPDATE promos SET active=? WHERE id=?").run(active,Number(req.params.id)); if(!r.changes) return res.status(404).json({error:"Промокод табылмады"}); res.json({ok:true}); });
 app.delete("/api/admin/promos/:id",adminAuth,(req,res)=>{ const r=db.prepare("DELETE FROM promos WHERE id=?").run(Number(req.params.id)); if(!r.changes) return res.status(404).json({error:"Промокод табылмады"}); res.json({ok:true}); });
