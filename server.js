@@ -215,16 +215,28 @@ app.get("/api/admin/orders",adminAuth,(req,res)=>{
     COALESCE(SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END),0) AS delivered,
     COALESCE(SUM(CASE WHEN payment_status='paid' OR status IN ('paid','preparing','on_delivery','delivered') THEN total ELSE 0 END),0) AS revenue FROM orders`).get();
   res.json({orders:rows,stats});
-});
-app.patch("/api/admin/orders/:id/status",adminAuth,(req,res)=>{
+});app.patch("/api/admin/orders/:id/status",adminAuth,(req,res)=>{
   const {status,paymentStatus}=req.body||{};
   if(status!==undefined && !ORDER_STATUSES.includes(status)) return res.status(400).json({error:"Мәртебе дұрыс емес"});
   if(paymentStatus!==undefined && !["pending","paid","rejected"].includes(paymentStatus)) return res.status(400).json({error:"Төлем мәртебесі дұрыс емес"});
   const row=db.prepare("SELECT id FROM orders WHERE id=?").get(Number(req.params.id));
   if(!row) return res.status(404).json({error:"Тапсырыс табылмады"});
-  if(status!==undefined) { db.prepare("UPDATE orders SET status=? WHERE id=?").run(status,row.id); const order=db.prepare("SELECT order_code FROM orders WHERE id=?").get(row.id); sendPush({title:"USD Doner · Тапсырыс",body:`${order.order_code}: ${STATUS_LABELS[status]}`,url:"/"}).catch(()=>{}); }
-  if(paymentStatus!==undefined) { db.prepare("UPDATE orders SET payment_status=? WHERE id=?").run(paymentStatus,row.id); const order=db.prepare("SELECT order_code FROM orders WHERE id=?").get(row.id); sendPush({title:"USD Doner · Төлем",body:`${order.order_code}: ${paymentStatus==="paid"?"Төлем қабылданды":paymentStatus==="rejected"?"Төлем қабылданбады":"Төлем күтілуде"}`,url:"/"}).catch(()=>{}); }
+
+  if(status!==undefined) {
+    db.prepare("UPDATE orders SET status=? WHERE id=?").run(status,row.id);
+    const order=db.prepare("SELECT order_code FROM orders WHERE id=?").get(row.id);
+    sendPush({title:"USD Doner · Тапсырыс",body:`${order.order_code}: ${STATUS_LABELS[status]}`,url:"/"}).catch(()=>{});
+  }
+
+  if(paymentStatus!==undefined) {
+    db.prepare("UPDATE orders SET payment_status=? WHERE id=?").run(paymentStatus,row.id);
+    const order=db.prepare("SELECT order_code FROM orders WHERE id=?").get(row.id);
+    sendPush({title:"USD Doner · Төлем",body:`${order.order_code}: ${paymentStatus==="paid"?"Төлем қабылданды":paymentStatus==="rejected"?"Төлем қабылданбады":"Төлем күтілуде"}`,url:"/"}).catch(()=>{});
+  }
+
   res.json({ok:true});
+});
+
 app.get("/api/admin/menu",adminAuth,(_req,res)=>res.json(menu));
 
 app.patch("/api/admin/menu/:id",adminAuth,(req,res)=>{
@@ -264,26 +276,6 @@ app.post("/api/admin/notifications",adminAuth,async(req,res)=>{
   await sendPush({title,body,url:"/"});
 
   res.json({ok:true,id:result.lastInsertRowid});
-});
-app.get("/api/admin/promos",adminAuth,(_req,res)=>res.json(db.prepare("SELECT * FROM promos ORDER BY id DESC").all()));
-
-app.post("/api/admin/notifications",adminAuth,async(req,res)=>{
-  const title=String(req.body?.title||"USD Doner").slice(0,80);
-  const body=String(req.body?.body||"").slice(0,180);
-  if(!body) return res.status(400).json({error:"Хабарлама мәтінін енгізіңіз"});
-
-  const result=db.prepare(
-    "INSERT INTO site_announcements (title,body) VALUES (?,?)"
-  ).run(title,body);
-
-  let pushSent=true;
-  try {
-    await sendPush({title,body,url:"/"});
-  } catch(e) {
-    pushSent=false;
-  }
-
-  res.json({ok:true,id:result.lastInsertRowid,pushSent});
 });
 app.post("/api/admin/promos",adminAuth,(req,res)=>{ const code=String(req.body?.code||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,""); const pct=Number(req.body?.discountPercent); const limit=Number(req.body?.usageLimit||0); const expires=req.body?.expiresAt||null; if(code.length<3 || !Number.isInteger(pct)||pct<1||pct>100||!Number.isInteger(limit)||limit<0) return res.status(400).json({error:"Промокод деректері дұрыс емес"}); try { const r=db.prepare("INSERT INTO promos(code,discount_percent,usage_limit,expires_at) VALUES(?,?,?,?)").run(code,pct,limit,expires); res.status(201).json({ok:true,id:r.lastInsertRowid}); } catch(e) { res.status(409).json({error:"Бұл промокод бұрыннан бар"}); } });
 app.patch("/api/admin/promos/:id",adminAuth,(req,res)=>{ const active=req.body?.active?1:0; const r=db.prepare("UPDATE promos SET active=? WHERE id=?").run(active,Number(req.params.id)); if(!r.changes) return res.status(404).json({error:"Промокод табылмады"}); res.json({ok:true}); });
