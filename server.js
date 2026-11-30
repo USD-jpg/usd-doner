@@ -73,6 +73,12 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   subscription_json TEXT NOT NULL,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS site_announcements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
 `);
 // Safe schema upgrades for existing databases.
 for (const [name, definition] of [["discount","INTEGER DEFAULT 0"],["promo_code","TEXT"],["customer_id","INTEGER"]]) {
