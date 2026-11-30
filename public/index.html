@@ -148,6 +148,42 @@ nav{display:none}
 <script>
 const money=n=>new Intl.NumberFormat('ru-RU').format(n)+'₸';
   const el=id=>document.getElementById(id);
+  async function loadAnnouncements(){
+  try{
+    const r=await fetch('/api/public/announcements');
+    if(!r.ok)throw Error('Хабарландырулар жүктелмеді');
+    const rows=await r.json();
+
+    el('announcementList').innerHTML=rows.length?rows.map(a=>`
+      <article class="announcementCard">
+        <h3>${escapeAnnouncement(a.title)}</h3>
+        <p>${escapeAnnouncement(a.body)}</p>
+        <time class="announcementDate">${new Date(a.created_at+'Z').toLocaleString('kk-KZ')}</time>
+      </article>`).join(''):'<p style="color:var(--muted)">Әзірге хабарландыру жоқ.</p>';
+
+    const latest=rows[0];
+    if(latest && !localStorage.getItem('usd_seen_announcement_'+latest.id)){
+      el('announcementTitle').textContent=latest.title;
+      el('announcementBody').textContent=latest.body;
+      el('announcementOverlay').classList.add('open');
+
+      el('announcementClose').onclick=()=>{
+        localStorage.setItem('usd_seen_announcement_'+latest.id,'1');
+        el('announcementOverlay').classList.remove('open');
+      };
+
+      el('announcementOverlay').onclick=e=>{
+        if(e.target.id==='announcementOverlay')el('announcementClose').click();
+      };
+    }
+  }catch(e){console.error(e)}
+}
+
+function escapeAnnouncement(value){
+  const d=document.createElement('div');
+  d.textContent=String(value??'');
+  return d.innerHTML;
+  }
 let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;el('install').hidden=false});el('install').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;el('install').hidden=true};if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 let menu=[],category='Барлығы',favoritesOnly=false;
 let cart=JSON.parse(localStorage.getItem('usd_cart')||'{}');
