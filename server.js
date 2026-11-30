@@ -150,6 +150,11 @@ app.post("/api/orders", (req,res)=>{
     .run(code,customerName,phone,address||"",fulfillment,JSON.stringify(cleanItems),note||"",courierNote||"",total,paymentMethod||"kaspi",discount,promoCode,signedInCustomer?.id||null);
   if (promoCode) db.prepare("UPDATE promos SET used_count=used_count+1 WHERE code=?").run(promoCode);
   res.status(201).json({ok:true,orderId:result.lastInsertRowid,orderCode:code,status:"pending",total,discount,promoCode});
+});app.get("/api/public/announcements", (_req,res) => {
+  const rows = db.prepare(
+    "SELECT id,title,body,created_at FROM site_announcements ORDER BY id DESC LIMIT 100"
+  ).all();
+  res.json(rows);
 });
 // Customer accounts. Phone verification is deliberately separate: no bonus is granted before an SMS provider verifies the number.
 app.get("/api/public/config",(_req,res)=>res.json({googleClientId:process.env.GOOGLE_CLIENT_ID||null}));
