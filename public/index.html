@@ -127,7 +127,20 @@ nav{display:none}
 <section class="wrap" id="about" style="padding-top:48px"><div class="sectionhead"><h2 data-i18n="aboutTitle">USD Doner туралы</h2></div><p style="color:var(--muted)" data-i18n="aboutText">USD Doner — Шардарадағы дәмді донер, бургер, пицца және басқа да тағамдар. Тапсырысыңды онлайн рәсімде.</p></section>
 <section class="wrap" id="account" style="padding-top:28px"><div class="sectionhead"><h2>Жеке кабинет</h2></div><div class="accountBox" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px"><p id="accountStatus" class="small">Аккаунт ашу міндетті емес. SMS арқылы расталмаған телефонға бонус берілмейді.</p><div class="formgrid"><input id="accountName" placeholder="Аты-жөніңіз (тіркелу үшін)"><input id="accountPhone" placeholder="Телефон нөмірі"><input id="accountPassword" type="password" placeholder="Құпиясөз (кемінде 8 таңба)"><input id="referralCode" placeholder="Досыңыздың реферал коды (міндетті емес)"><div class="row"><button class="primary" id="registerBtn">Тіркелу</button><button class="iconbtn" id="loginBtn">Кіру</button><button class="iconbtn" id="logoutBtn" hidden>Шығу</button></div><div id="googleSignin"></div><div id="googleNote" class="small">Google арқылы кіру OAuth бапталғаннан кейін қолжетімді болады.</div><div id="customerOrders" class="small"></div></div></div></section>
 <section class="wrap" id="tracking" style="padding-top:28px"><div class="sectionhead"><h2 data-i18n="trackTitle">Тапсырысты бақылау</h2></div><div class="tools"><input class="search" id="trackCode" placeholder="Тапсырыс нөмірі (USD-1001)"><input class="search" id="trackPhone" placeholder="Тапсырыс берген телефон"><button class="primary" id="trackBtn" data-i18n="trackBtn">Тексеру</button></div><div id="trackResult" class="notice" hidden></div><div id="orderHistory" class="small"></div></section>
-<section class="wrap" id="faq" style="padding-top:20px"><div class="sectionhead"><h2>FAQ</h2></div><div id="faqList"></div></section>
+<section class="wrap announcements" id="announcements">
+  <div class="sectionhead"><h2>🔔 Хабарландырулар</h2></div>
+  <div id="announcementList">
+    <p>Хабарландырулар жүктелуде...</p>
+  </div>
+</section>
+
+<div class="announcementOverlay" id="announcementOverlay">
+  <div class="announcementPopup">
+    <h2 id="announcementTitle">Хабарландыру</h2>
+    <p id="announcementBody"></p>
+    <button class="primary" id="announcementClose">Жабу</button>
+  </div>
+</div><section class="wrap" id="faq" style="padding-top:20px"><div class="sectionhead"><h2>FAQ</h2></div><div id="faqList"></div></section>
 </main>
 <footer id="contacts"><div class="wrap footergrid"><div><div class="brand"><div class="logo">USD</div>USD DONER</div><p>Жұмыс уақыты: 10:00–02:00</p><p>Төлем: Kaspi · Halyk</p></div><div><h3 data-i18n="contactsTitle">Байланыс</h3><p>WhatsApp: +7 707 496 45 52</p><p><a href="https://www.instagram.com/usd_doner_shardara" target="_blank" rel="noreferrer">Instagram @usd_doner_shardara</a></p></div><div><h3 data-i18n="payTitle">Төлем</h3><p><a href="https://pay.kaspi.kz/pay/ytlpgfpb" target="_blank" rel="noreferrer">Kaspi төлем</a></p><p>Halyk: 87074964552 · Рахман А.</p></div></div></footer>
 <div class="drawer" id="drawer"><div class="panel"><div class="panelhead"><h2 data-i18n="cartTitle">Себет</h2><button class="iconbtn" id="cartClose">✕</button></div><div id="cartItems"></div><div class="total"><span>Барлығы</span><span id="cartTotal">0₸</span></div>
