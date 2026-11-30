@@ -225,15 +225,18 @@ app.patch("/api/admin/orders/:id/status",adminAuth,(req,res)=>{
   if(status!==undefined) { db.prepare("UPDATE orders SET status=? WHERE id=?").run(status,row.id); const order=db.prepare("SELECT order_code FROM orders WHERE id=?").get(row.id); sendPush({title:"USD Doner · Тапсырыс",body:`${order.order_code}: ${STATUS_LABELS[status]}`,url:"/"}).catch(()=>{}); }
   if(paymentStatus!==undefined) { db.prepare("UPDATE orders SET payment_status=? WHERE id=?").run(paymentStatus,row.id); const order=db.prepare("SELECT order_code FROM orders WHERE id=?").get(row.id); sendPush({title:"USD Doner · Төлем",body:`${order.order_code}: ${paymentStatus==="paid"?"Төлем қабылданды":paymentStatus==="rejected"?"Төлем қабылданбады":"Төлем күтілуде"}`,url:"/"}).catch(()=>{}); }
   res.json({ok:true});
-});
 app.get("/api/admin/menu",adminAuth,(_req,res)=>res.json(menu));
 
 app.patch("/api/admin/menu/:id",adminAuth,(req,res)=>{
   const item=menu.find(x=>x.id===req.params.id);
   if(!item) return res.status(404).json({error:"Тағам табылмады"});
+
   const price=Number(req.body?.price);
-  if(!Number.isInteger(price)||price<0||price>1000000) return res.status(400).json({error:"Бағаны дұрыс енгізіңіз"});
+  if(!Number.isInteger(price)||price<0||price>1000000)
+    return res.status(400).json({error:"Бағаны дұрыс енгізіңіз"});
+
   item.price=price;
+
   if(Array.isArray(item.variants) && Array.isArray(req.body?.variants)){
     for(const v of req.body.variants){
       const target=item.variants.find(x=>x.name===v.name);
@@ -241,10 +244,27 @@ app.patch("/api/admin/menu/:id",adminAuth,(req,res)=>{
       if(target && Number.isInteger(p)&&p>=0&&p<=1000000) target.price=p;
     }
   }
+
   fs.writeFileSync(menuPath,JSON.stringify(menu,null,2)+"\n");
   res.json({ok:true,item});
 });
 
+app.get("/api/admin/promos",adminAuth,(_req,res)=>res.json(db.prepare("SELECT * FROM promos ORDER BY id DESC").all()));
+
+app.post("/api/admin/notifications",adminAuth,async(req,res)=>{
+  const title=String(req.body?.title||"USD Doner").slice(0,80);
+  const body=String(req.body?.body||"").slice(0,180);
+
+  if(!body) return res.status(400).json({error:"Хабарлама мәтінін енгізіңіз"});
+
+  const result=db.prepare(
+    "INSERT INTO site_announcements (title,body) VALUES (?,?)"
+  ).run(title,body);
+
+  await sendPush({title,body,url:"/"});
+
+  res.json({ok:true,id:result.lastInsertRowid});
+});
 app.get("/api/admin/promos",adminAuth,(_req,res)=>res.json(db.prepare("SELECT * FROM promos ORDER BY id DESC").all()));
 
 app.post("/api/admin/notifications",adminAuth,async(req,res)=>{
