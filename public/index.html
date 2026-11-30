@@ -72,6 +72,18 @@ footer{margin-top:55px;background:var(--soft);border-top:1px solid var(--line);p
 .faqItem p{color:var(--muted);margin-bottom:0}
 .row{display:flex;gap:8px}
 .row input{flex:1;min-width:0}
+  /* Хабарландырулар */
+.announcements{padding-top:35px}
+.announcementCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin:10px 0}
+.announcementCard h3{margin:0 0 7px;font-size:17px}
+.announcementCard p{margin:0;color:var(--muted);white-space:pre-wrap}
+.announcementDate{display:block;color:var(--muted);font-size:12px;margin-top:9px}
+.announcementOverlay{position:fixed;inset:0;z-index:1000;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
+.announcementOverlay.open{display:flex}
+.announcementPopup{width:min(460px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 15px 50px #0004}
+.announcementPopup h2{margin:0 35px 12px 0}
+.announcementPopup p{white-space:pre-wrap;color:var(--muted);line-height:1.6}
+.announcementPopup button{width:100%;margin-top:12px}
 @media(max-width:850px){
 nav{display:none}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
