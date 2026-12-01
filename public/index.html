@@ -158,7 +158,7 @@ const money=n=>new Intl.NumberFormat('ru-RU').format(n)+'₸';
       <article class="announcementCard">
         <h3>${escapeAnnouncement(a.title)}</h3>
         <p>${escapeAnnouncement(a.body)}</p>
-        <time class="announcementDate">${new Date(a.created_at+'Z').toLocaleString('kk-KZ')}</time>
+        <time class="announcementDate">${new Date(a.created_at.replace(' ','T')+'Z').toLocaleString('kk-KZ')}</time>
       </article>`).join(''):'<p style="color:var(--muted)">Әзірге хабарландыру жоқ.</p>';
 
     const latest=rows[0];
