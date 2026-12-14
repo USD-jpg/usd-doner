@@ -1,19 +1,23 @@
-
 const API = "/api/customer";
 
-const $ = (id) => document.getElementById(id);
+const authSection = document.getElementById("authSection");
+const profileSection = document.getElementById("profileSection");
 
-const loginForm = $("loginForm");
-const registerForm = $("registerForm");
-const profileSection = $("profileSection");
-const accountMessage = $("accountMessage");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
 
-function showMessage(message, error = false) {
-  if (!accountMessage) return;
-  accountMessage.textContent = message;
-  accountMessage.style.color = error ? "#e53935" : "#20a464";
-}
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
 
+const accountMessage = document.getElementById("accountMessage");
+
+const profileName = document.getElementById("profileName");
+const profilePhone = document.getElementById("profilePhone");
+const ordersList = document.getElementById("ordersList");
+
+const logoutButton = document.getElementById("logoutButton");
+
+// API сұраныстары
 async function apiRequest(url, options = {}) {
   const response = await fetch(url, {
     credentials: "same-origin",
@@ -27,180 +31,238 @@ async function apiRequest(url, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || "Қате пайда болды");
+    throw new Error(
+      data.message || data.error || "Қате орын алды. Қайталап көріңіз."
+    );
   }
 
   return data;
 }
 
+// Хабарлама көрсету
+function showMessage(message, isError = false) {
+  accountMessage.textContent = message;
+  accountMessage.style.color = isError ? "#ff5555" : "#e5a629";
+}
+
+// Кіру формасын көрсету
+function showLogin() {
+  authSection.hidden = false;
+  profileSection.hidden = true;
+
+  loginForm.hidden = false;
+  registerForm.hidden = true;
+
+  loginTab.classList.add("active");
+  registerTab.classList.remove("active");
+
+  showMessage("");
+}
+
+// Тіркелу формасын көрсету
+function showRegister() {
+  authSection.hidden = false;
+  profileSection.hidden = true;
+
+  loginForm.hidden = true;
+  registerForm.hidden = false;
+
+  loginTab.classList.remove("active");
+  registerTab.classList.add("active");
+
+  showMessage("");
+}
+
+// Профильді көрсету
 function showProfile(customer) {
-  if (loginForm) loginForm.hidden = true;
-  if (registerForm) registerForm.hidden = true;
-  if (profileSection) profileSection.hidden = false;
+  authSection.hidden = true;
+  profileSection.hidden = false;
 
-  if ($("profileName")) {
-    $("profileName").textContent = customer.name || "Қолданушы";
-  }
+  profileName.textContent =
+    "Аты: " + (customer.name || "Клиент");
 
-  if ($("profilePhone")) {
-    $("profilePhone").textContent = customer.phone || "Телефон көрсетілмеген";
-  }
+  profilePhone.textContent =
+    "Телефон: " + (customer.phone || "");
 
   loadOrders();
 }
 
-function showLogin() {
-  if (profileSection) profileSection.hidden = true;
-  if (loginForm) loginForm.hidden = false;
-  if (registerForm) registerForm.hidden = true;
-}
-
-function showRegister() {
-  if (profileSection) profileSection.hidden = true;
-  if (loginForm) loginForm.hidden = true;
-  if (registerForm) registerForm.hidden = false;
-}
-
 // Тіркелу
-if (registerForm) {
-  registerForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    showMessage("Аккаунт жасалып жатыр...");
+registerForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-    const name = $("registerName")?.value.trim();
-    const phone = $("registerPhone")?.value.trim();
-    const password = $("registerPassword")?.value;
-    const referralCode = $("registerReferral")?.value.trim();
+  const button = registerForm.querySelector("button[type='submit']");
+  button.disabled = true;
+  button.textContent = "ТІРКЕЛУ...";
 
-    try {
-      const data = await apiRequest(`${API}/register`, {
-        method: "POST",
-        body: JSON.stringify({
-          name,
-          phone,
-          password,
-          referralCode
-        })
-      });
+  try {
+    const name = document.getElementById("registerName").value.trim();
+    const phone = document.getElementById("registerPhone").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const referralCode = document.getElementById("registerReferral").value.trim();
 
-      showMessage("Аккаунт сәтті ашылды!");
-      showProfile(data.customer);
-    } catch (error) {
-      showMessage(error.message, true);
+    if (password.length < 8) {
+      throw new Error("Құпиясөз кемінде 8 таңба болуы керек.");
     }
-  });
-}
+
+    const data = await apiRequest(`${API}/register`, {
+      method: "POST",
+      body: JSON.stringify({
+        name,
+        phone,
+        password,
+        referralCode
+      })
+    });
+
+    if (!data.customer) {
+      throw new Error("Аккаунт құрылды, бірақ профиль алынбады. Қайта кіріп көріңіз.");
+    }
+
+    registerForm.reset();
+    showProfile(data.customer);
+
+  } catch (error) {
+    showMessage(error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "ТІРКЕЛУ";
+  }
+});
 
 // Аккаунтқа кіру
-if (loginForm) {
-  loginForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    showMessage("Аккаунтқа кіріп жатыр...");
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-    const phone = $("loginPhone")?.value.trim();
-    const password = $("loginPassword")?.value;
+  const button = loginForm.querySelector("button[type='submit']");
+  button.disabled = true;
+  button.textContent = "КІРУ...";
 
-    try {
-      const data = await apiRequest(`${API}/login`, {
-        method: "POST",
-        body: JSON.stringify({ phone, password })
-      });
+  try {
+    const phone = document.getElementById("loginPhone").value.trim();
+    const password = document.getElementById("loginPassword").value;
 
-      showMessage("Сәтті кірдіңіз!");
-      showProfile(data.customer);
-    } catch (error) {
-      showMessage(error.message, true);
+    const data = await apiRequest(`${API}/login`, {
+      method: "POST",
+      body: JSON.stringify({
+        phone,
+        password
+      })
+    });
+
+    if (!data.customer) {
+      throw new Error("Профиль туралы ақпарат алынбады.");
     }
-  });
-}
 
-// Тапсырыстар тарихы
+    loginForm.reset();
+    showProfile(data.customer);
+
+  } catch (error) {
+    showMessage(error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "АККАУНТҚА КІРУ";
+  }
+});
+
+// Тапсырыстарды жүктеу
 async function loadOrders() {
-  const ordersList = $("ordersList");
-  if (!ordersList) return;
-
   ordersList.textContent = "Тапсырыстар жүктелуде...";
 
   try {
-    const orders = await apiRequest(`${API}/orders`);
-    ordersList.replaceChildren();
+    const data = await apiRequest(`${API}/orders`);
 
-    if (!orders.length) {
+    const orders = Array.isArray(data) ? data :
+      Array.isArray(data.orders) ? data.orders : [];
+
+    ordersList.innerHTML = "";
+
+    if (orders.length === 0) {
       ordersList.textContent = "Әзірге тапсырыстарыңыз жоқ.";
       return;
     }
 
-    orders.forEach((order) => {
-      const item = document.createElement("div");
-      item.className = "account-order";
+    orders.forEach(order => {
+      const card = document.createElement("div");
+      card.className = "account-order";
 
-      const code = document.createElement("strong");
-      code.textContent = order.order_code;
+      const title = document.createElement("strong");
+      title.textContent = "Тапсырыс № " + (order.order_code || "—");
 
       const total = document.createElement("p");
-      total.textContent = `${Number(order.total).toLocaleString("kk-KZ")} ₸`;
+      total.textContent =
+        "Сомасы: " + Number(order.total || 0).toLocaleString("kk-KZ") + " ₸";
 
       const status = document.createElement("p");
-      const labels = {
-        pending: "Төлем күтілуде",
-        paid: "Төлем қабылданды",
-        preparing: "Дайындалуда",
-        on_delivery: "Жеткізу үстінде",
-        delivered: "Жеткізілді"
-      };
-      status.textContent = labels[order.status] || order.status;
+      status.textContent = "Мәртебесі: " + (order.status || "Белгісіз");
 
-      const date = document.createElement("small");
-      date.textContent = order.created_at || "";
+      const payment = document.createElement("p");
+      payment.textContent =
+        "Төлем: " + (order.payment_status || "Белгісіз");
 
-      item.append(code, total, status, date);
-      ordersList.appendChild(item);
+      const date = document.createElement("p");
+
+      if (order.created_at) {
+        const parsedDate = new Date(order.created_at);
+        date.textContent = "Күні: " +
+          (isNaN(parsedDate.getTime())
+            ? order.created_at
+            : parsedDate.toLocaleString("kk-KZ"));
+      }
+
+      card.append(title, total, status, payment, date);
+      ordersList.appendChild(card);
     });
+
   } catch (error) {
-    ordersList.textContent = error.message;
+    ordersList.textContent =
+      "Тапсырыстарды жүктеу мүмкін болмады. Кейінірек қайталап көріңіз.";
   }
 }
 
 // Аккаунттан шығу
-const logoutButton = $("logoutButton");
+logoutButton.addEventListener("click", async function() {
+  logoutButton.disabled = true;
+  logoutButton.textContent = "ШЫҒУ...";
 
-if (logoutButton) {
-  logoutButton.addEventListener("click", async () => {
-    try {
-      await apiRequest(`${API}/logout`, {
-        method: "POST",
-        body: JSON.stringify({})
-      });
+  try {
+    await apiRequest(`${API}/logout`, {
+      method: "POST"
+    });
 
-      showLogin();
-      showMessage("Аккаунттан шықтыңыз.");
-    } catch (error) {
-      showMessage(error.message, true);
-    }
-  });
-}
+    profileSection.hidden = true;
+    loginForm.reset();
+    registerForm.reset();
 
-// Бет ашылғанда аккаунтты тексеру
-async function checkAccount() {
+    showLogin();
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    logoutButton.disabled = false;
+    logoutButton.textContent = "АККАУНТТАН ШЫҒУ";
+  }
+});
+
+// Кіру және тіркелу батырмалары
+loginTab.addEventListener("click", showLogin);
+registerTab.addEventListener("click", showRegister);
+
+// Бетті ашқанда бұрын кірген аккаунтты тексеру
+async function checkSession() {
   try {
     const data = await apiRequest(`${API}/me`);
-    showProfile(data.customer);
-  } catch {
+
+    if (data.customer) {
+      showProfile(data.customer);
+    } else {
+      showLogin();
+    }
+
+  } catch (error) {
     showLogin();
   }
 }
 
-// Егер account.html ішінде осындай батырмалар болса,
-// олар тіркелу мен кіру формаларын ауыстырады.
-document.querySelectorAll("[data-account-tab]").forEach((button) => {
-  button.addEventListener("click", () => {
-    if (button.dataset.accountTab === "register") {
-      showRegister();
-    } else {
-      showLogin();
-    }
-    showMessage("");
-  });
-});
-
-checkAccount();
+// Бастапқы іске қосу
+checkSession();
