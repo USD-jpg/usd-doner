@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <title>Себет | USD Doner</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="/" class="logo">
+    <span class="logo-icon">USD</span>
+    <span>DONER<small>SHARDARA</small></span>
+  </a>
+
+  <nav class="nav">
+    <a href="/">Басты бет</a>
+    <a href="/menu.html">Мәзір</a>
+    <a href="/#about">Біз туралы</a>
+    <a href="/#contacts">Байланыс</a>
+  </nav>
+
+  <div class="header-actions">
+    <a href="/account.html" class="account-btn">Аккаунт</a>
+    <a href="/cart.html" class="cart-btn">Себет 🛒</a>
+  </div>
+</header>
+
+<main class="cart-page">
+
+  <section class="cart-title">
+    <span>USD DONER · YOUR ORDER</span>
+    <h1>СЕНІҢ <em>СЕБЕТІҢ</em></h1>
+    <p>Таңдаған тағамдарың осында көрсетіледі.</p>
+  </section>
+
+  <section class="cart-layout">
+
+    <div class="cart-products-area">
+      <div class="cart-top">
+        <h2>ТАҒАМДАР</h2>
+        <a href="/menu.html">← Мәзірге қайту</a>
+      </div>
+
+      <div id="cartProducts"></div>
+
+      <div id="cartEmpty" hidden>
+        <div class="empty-icon">🛒</div>
+        <h3>Себетің бос</h3>
+        <p>Өзіңе ұнайтын тағамдарды таңдап көр!</p>
+        <a href="/menu.html" class="primary-btn">Мәзірге өту →</a>
+      </div>
+    </div>
+
+    <aside class="checkout-box">
+      <h2>ТАПСЫРЫС БЕРУ</h2>
+
+      <form id="checkoutForm">
+
+        <label for="customerName">Аты-жөнің</label>
+        <input id="customerName" name="customerName"
+          type="text" placeholder="Атыңды жаз" required>
+
+        <label for="phone">Телефон нөмірі</label>
+        <input id="phone" name="phone"
+          type="tel" placeholder="+7 700 000 00 00" required>
+
+        <label>Тапсырыс түрі</label>
+        <div class="fulfillment-options">
+          <label class="option">
+            <input type="radio" name="fulfillment"
+              value="delivery" checked>
+            Жеткізу
+          </label>
+
+          <label class="option">
+            <input type="radio" name="fulfillment"
+              value="pickup">
+            Алып кету
+          </label>
+        </div>
+
+        <div id="addressGroup">
+          <label for="address">Мекенжай</label>
+          <input id="address" name="address"
+            type="text" placeholder="Көше, үй, пәтер">
+        </div>
+
+        <label for="paymentMethod">Төлем түрі</label>
+        <select id="paymentMethod" name="paymentMethod" required>
+          <option value="kaspi">Kaspi</option>
+          <option value="halyk">Halyk</option>
+        </select>
+
+        <label for="promoCode">Промокод</label>
+        <input id="promoCode" name="promoCode"
+          type="text" placeholder="Промокод (міндетті емес)">
+
+        <label for="note">Қосымша ескерту</label>
+        <textarea id="note" name="note"
+          placeholder="Тапсырысқа қатысты ескерту..."></textarea>
+
+        <label for="courierNote">Курьерге ескерту</label>
+        <textarea id="courierNote" name="courierNote"
+          placeholder="Курьерге арналған ақпарат..."></textarea>
+
+        <div class="cart-total">
+          <span>Тапсырыс сомасы</span>
+          <strong id="cartTotal">0 ₸</strong>
+        </div>
+
+        <button id="checkoutButton" type="submit">
+          ТАПСЫРЫС БЕРУ →
+        </button>
+
+        <p id="checkoutMessage" role="status"></p>
+      </form>
+    </aside>
+
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="logo">
+    <span class="logo-icon">USD</span>
+    <span>DONER<small>SHARDARA</small></span>
+  </div>
+  <p>© 2026 USD Doner. All rights reserved.</p>
+</footer>
+
+<script src="/cart.js"></script>
+</body>
+</html>
