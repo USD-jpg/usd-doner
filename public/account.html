@@ -4,8 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111111">
+  <meta name="description" content="USD Doner Shardara — жеке кабинет">
   <title>Жеке кабинет | USD Doner</title>
   <link rel="stylesheet" href="/style.css">
+
   <style>
     .account-page {
       min-height: 75vh;
@@ -13,32 +15,39 @@
       background: #101010;
       color: #fff;
     }
+
     .account-wrap {
       max-width: 520px;
       margin: auto;
     }
+
     .account-heading {
       text-align: center;
       margin-bottom: 28px;
     }
+
     .account-heading h1 {
       font-size: 34px;
       margin: 8px 0;
     }
+
     .account-heading span {
       color: #e5a629;
     }
+
     .account-card {
       background: #191919;
       border: 1px solid #343434;
       border-radius: 18px;
       padding: 25px;
     }
+
     .account-tabs {
       display: flex;
       gap: 10px;
       margin-bottom: 22px;
     }
+
     .account-tabs button {
       flex: 1;
       padding: 13px;
@@ -49,14 +58,17 @@
       font-weight: 700;
       cursor: pointer;
     }
+
     .account-tabs button.active {
       background: #d71920;
       border-color: #d71920;
     }
+
     .account-form {
       display: grid;
       gap: 14px;
     }
+
     .account-form input {
       width: 100%;
       box-sizing: border-box;
@@ -68,9 +80,11 @@
       font-size: 15px;
       outline: none;
     }
+
     .account-form input:focus {
       border-color: #e5a629;
     }
+
     .account-submit {
       padding: 15px;
       border: 0;
@@ -81,18 +95,22 @@
       font-weight: 800;
       cursor: pointer;
     }
+
     .account-message {
       margin-top: 15px;
       color: #e5a629;
       text-align: center;
       min-height: 22px;
     }
+
     .account-profile {
-      display: none;
+      display: block;
     }
+
     .account-orders {
       margin-top: 25px;
     }
+
     .account-order {
       padding: 15px;
       margin-top: 12px;
@@ -100,6 +118,7 @@
       border-radius: 12px;
       border: 1px solid #383838;
     }
+
     .account-logout {
       width: 100%;
       margin-top: 20px;
@@ -110,130 +129,160 @@
       border-radius: 10px;
       cursor: pointer;
     }
+
     .account-back {
       display: inline-block;
       margin-top: 22px;
       color: #e5a629;
       text-decoration: none;
-          [hidden] {
-      display: none !important;
-          }
     }
+
+    [hidden] {
+      display: none !important;
+    }
+
     @media(max-width:480px) {
-      .account-heading h1 { font-size: 28px; }
-      .account-card { padding: 18px; }
+      .account-heading h1 {
+        font-size: 28px;
+      }
+
+      .account-card {
+        padding: 18px;
+      }
     }
   </style>
 </head>
+
 <body>
 
-<header class="site-header">
-  <div class="container">
-    <a href="/" class="logo">USD <span>DONER</span></a>
-    <nav>
-      <a href="/">Басты бет</a>
-      <a href="/menu.html">Мәзір</a>
-      <a href="/cart.html">Себет</a>
-    </nav>
-  </div>
-</header>
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="logo">USD <span>DONER</span></a>
 
-<main class="account-page">
-  <div class="account-wrap">
-
-    <div class="account-heading">
-      <span>USD DONER · SHARDARA</span>
-      <h1>ЖЕКЕ <span>КАБИНЕТ</span></h1>
-      <p>Өз аккаунтыңызға кіріңіз</p>
+      <nav>
+        <a href="/">Басты бет</a>
+        <a href="/menu.html">Мәзір</a>
+        <a href="/cart.html">Себет</a>
+      </nav>
     </div>
+  </header>
 
-    <section class="account-card" id="authSection">
+  <main class="account-page">
+    <div class="account-wrap">
 
-      <div class="account-tabs">
-        <button type="button" class="active" id="loginTab">Кіру</button>
-        <button type="button" id="registerTab">Тіркелу</button>
+      <div class="account-heading">
+        <span>USD DONER · SHARDARA</span>
+        <h1>ЖЕКЕ <span>КАБИНЕТ</span></h1>
+        <p>Өз аккаунтыңызға кіріңіз</p>
       </div>
 
-      <form class="account-form" id="loginForm">
-        <input
-          type="tel"
-          id="loginPhone"
-          placeholder="Телефон нөмірі"
-          autocomplete="tel"
-          required
-        >
-        <input
-          type="password"
-          id="loginPassword"
-          placeholder="Құпиясөз"
-          autocomplete="current-password"
-          required
-        >
-        <button class="account-submit" type="submit">
-          АККАУНТҚА КІРУ
-        </button>
-      </form>
+      <section class="account-card" id="authSection">
 
-      <form class="account-form" id="registerForm" hidden>
-        <input
-          type="text"
-          id="registerName"
-          placeholder="Атыңыз"
-          autocomplete="name"
-          required
-        >
-        <input
-          type="tel"
-          id="registerPhone"
-          placeholder="Телефон нөмірі"
-          autocomplete="tel"
-          required
-        >
-        <input
-          type="password"
-          id="registerPassword"
-          placeholder="Құпиясөз (кемінде 8 таңба)"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        >
-        <input
-          type="text"
-          id="registerReferral"
-          placeholder="Промокод немесе шақыру коды (міндетті емес)"
-        >
-        <button class="account-submit" type="submit">
-          ТІРКЕЛУ
-        </button>
-      </form>
+        <div class="account-tabs">
+          <button type="button" class="active" id="loginTab">
+            Кіру
+          </button>
 
-      <div class="account-message" id="accountMessage"></div>
-    </section>
-
-    <section class="account-card account-profile" id="profileSection">
-      <h2>Қош келдіңіз!</h2>
-      <p id="profileName"></p>
-      <p id="profilePhone"></p>
-
-      <div class="account-orders">
-        <h3>МЕНІҢ ТАПСЫРЫСТАРЫМ</h3>
-        <div id="ordersList">
-          <p>Тапсырыстар жүктелуде...</p>
+          <button type="button" id="registerTab">
+            Тіркелу
+          </button>
         </div>
+
+        <form class="account-form" id="loginForm">
+          <input
+            type="tel"
+            id="loginPhone"
+            placeholder="Телефон нөмірі"
+            autocomplete="tel"
+            required
+          >
+
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Құпиясөз"
+            autocomplete="current-password"
+            required
+          >
+
+          <button class="account-submit" type="submit">
+            АККАУНТҚА КІРУ
+          </button>
+        </form>
+
+        <form class="account-form" id="registerForm" hidden>
+          <input
+            type="text"
+            id="registerName"
+            placeholder="Атыңыз"
+            autocomplete="name"
+            required
+          >
+
+          <input
+            type="tel"
+            id="registerPhone"
+            placeholder="Телефон нөмірі"
+            autocomplete="tel"
+            required
+          >
+
+          <input
+            type="password"
+            id="registerPassword"
+            placeholder="Құпиясөз (кемінде 8 таңба)"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          >
+
+          <input
+            type="text"
+            id="registerReferral"
+            placeholder="Промокод немесе шақыру коды (міндетті емес)"
+          >
+
+          <button class="account-submit" type="submit">
+            ТІРКЕЛУ
+          </button>
+        </form>
+
+        <div class="account-message" id="accountMessage"></div>
+      </section>
+
+      <section
+        class="account-card account-profile"
+        id="profileSection"
+        hidden
+      >
+        <h2>Қош келдіңіз!</h2>
+
+        <p id="profileName"></p>
+        <p id="profilePhone"></p>
+
+        <div class="account-orders">
+          <h3>МЕНІҢ ТАПСЫРЫСТАРЫМ</h3>
+
+          <div id="ordersList">
+            <p>Тапсырыстар жүктелуде...</p>
+          </div>
+        </div>
+
+        <button class="account-logout" id="logoutButton">
+          АККАУНТТАН ШЫҒУ
+        </button>
+      </section>
+
+      <div style="text-align:center">
+        <a class="account-back" href="/">
+          ← Басты бетке оралу
+        </a>
       </div>
 
-      <button class="account-logout" id="logoutButton">
-        АККАУНТТАН ШЫҒУ
-      </button>
-    </section>
-
-    <div style="text-align:center">
-      <a class="account-back" href="/">← Басты бетке оралу</a>
     </div>
+  </main>
 
-  </div>
-</main>
+  <script src="/account.js"></script>
 
-<script src="/account.js"></script>
 </body>
 </html>
