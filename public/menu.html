@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <title>Мәзір | USD Doner</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="/" class="logo">
+    <span class="logo-icon">USD</span>
+    <span>DONER<small>SHARDARA</small></span>
+  </a>
+
+  <nav class="nav">
+    <a href="/">Басты бет</a>
+    <a href="/menu.html">Мәзір</a>
+    <a href="/#about">Біз туралы</a>
+    <a href="/#contacts">Байланыс</a>
+  </nav>
+
+  <div class="header-actions">
+    <a href="/account.html" class="account-btn">Аккаунт</a>
+    <a href="/cart.html" class="cart-btn">Себет 🛒</a>
+  </div>
+</header>
+
+<main class="menu-page">
+
+  <section class="menu-hero">
+    <span>USD DONER · OUR MENU</span>
+    <h1>БІЗДІҢ <em>МӘЗІР</em></h1>
+    <p>Өзіңе ұнайтын дәмді таңда!</p>
+  </section>
+
+  <section class="menu-section">
+
+    <div class="menu-categories" id="menuCategories">
+      <button class="menu-filter active" data-category="Барлығы">
+        Барлығы
+      </button>
+      <button class="menu-filter" data-category="Донер">Донер</button>
+      <button class="menu-filter" data-category="Бургер">Бургер</button>
+      <button class="menu-filter" data-category="Комбо">Комбо</button>
+      <button class="menu-filter" data-category="Пицца">Пицца</button>
+      <button class="menu-filter" data-category="Сеттер">Сеттер</button>
+      <button class="menu-filter" data-category="Сеты">Сеты</button>
+      <button class="menu-filter" data-category="Чикен">Чикен</button>
+      <button class="menu-filter" data-category="Қосымша">Қосымша</button>
+      <button class="menu-filter" data-category="Соусы">Соусы</button>
+      <button class="menu-filter" data-category="Коктейли">Коктейли</button>
+      <button class="menu-filter" data-category="Лимонады">Лимонады</button>
+      <button class="menu-filter" data-category="Шай">Шай</button>
+    </div>
+
+    <div class="menu-heading">
+      <h2 id="categoryTitle">Барлық тағамдар</h2>
+      <span id="productCount"></span>
+    </div>
+
+    <div id="menuLoading" class="menu-message">
+      Мәзір жүктелуде...
+    </div>
+
+    <div id="menuError" class="menu-message" hidden>
+      Мәзірді жүктеу мүмкін болмады. Кейінірек қайталап көріңіз.
+    </div>
+
+    <div id="menuProducts" class="menu-products"></div>
+
+    <div id="menuEmpty" class="menu-message" hidden>
+      Бұл бөлімде әзірге тағам жоқ.
+    </div>
+
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="logo">
+    <span class="logo-icon">USD</span>
+    <span>DONER<small>SHARDARA</small></span>
+  </div>
+  <p>© 2026 USD Doner. All rights reserved.</p>
+</footer>
+
+<script src="/menu.js"></script>
+</body>
+    </html>
